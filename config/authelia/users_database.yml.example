@@ -1,0 +1,10 @@
+# ─── AUTHELIA USERS DATABASE EXAMPLE (users_database.yml) ───
+users:
+  admin:
+    displayname: "Rayan Mezouni"
+    # Mot de passe hashé avec Argon2id (authelia crypto hash generate argon2)
+    password: "$argon2id$v=19$m=65536,t=3,p=4$example_salt_hash_placeholder"
+    email: "admin@example.com"
+    groups:
+      - admins
+      - devops

@@ -1,0 +1,54 @@
+networks:
+  ztna-proxy:
+    name: ztna-proxy
+    driver: bridge
+  ztna-internal:
+    name: ztna-internal
+    internal: true
+
+services:
+  # ─── REVERSE-PROXY TRAEFIK ───
+  traefik:
+    image: traefik:v3.8.3
+    container_name: ztna-traefik
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - ztna-proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./config/traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./config/traefik/dynamic_conf.yml:/etc/traefik/dynamic_conf.yml:ro
+      - ./data/traefik:/data
+
+  # ─── IDENTITY PROVIDER AUTHELIA (SSO & MFA) ───
+  authelia:
+    image: authelia/authelia:4.39.28
+    container_name: ztna-authelia
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - redis
+    networks:
+      - ztna-proxy
+      - ztna-internal
+    volumes:
+      - ./config/authelia:/config
+    environment:
+      - TZ=Europe/Paris
+
+  # ─── REDIS (SESSION CACHE AUTHELIA) ───
+  redis:
+    image: redis:8-alpine
+    container_name: ztna-redis
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - ztna-internal
+    command: redis-server --appendonly yes

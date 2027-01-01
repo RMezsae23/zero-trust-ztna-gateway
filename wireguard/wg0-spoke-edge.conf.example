@@ -1,0 +1,15 @@
+# ─── WIREGUARD SPOKE (LAB EDGE / LOCAL PC) ───
+# Emplacement cible : /etc/wireguard/wg0.conf
+
+[Interface]
+Address = 10.10.0.2/24
+PrivateKey = <LOCAL_EDGE_PRIVATE_KEY_HERE>
+
+# ─── PEER : VPS CLOUD (PASSERELLE ZTNA) ───
+[Peer]
+PublicKey = <VPS_PUBLIC_KEY_HERE>
+Endpoint = <VPS_PUBLIC_IP>:51820
+AllowedIPs = 10.10.0.0/24
+
+# Envoi de keepalive régulier pour maintenir la translation NAT de la box ouverte
+PersistentKeepalive = 25

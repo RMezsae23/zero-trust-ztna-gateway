@@ -1,0 +1,71 @@
+# ─── AUTHELIA MAIN CONFIGURATION (configuration.yml) ───
+# Compatible Authelia 4.39. Générer 3 secrets différents : openssl rand -hex 32
+theme: dark
+
+server:
+  address: "tcp://:9091/"
+
+log:
+  level: info
+
+identity_validation:
+  reset_password:
+    jwt_secret: "<JWT_SECRET_HERE>"
+
+session:
+  secret: "<SESSION_SECRET_HERE>"
+  cookies:
+    - name: authelia_session
+      domain: "example.com"
+      authelia_url: "https://auth.example.com"
+      default_redirection_url: "https://bastion.lab.example.com"
+      same_site: lax
+      expiration: 1h
+      inactivity: 15m
+  redis:
+    host: redis
+    port: 6379
+
+# Stocke les secrets TOTP/WebAuthn, chiffrés avec encryption_key
+storage:
+  encryption_key: "<STORAGE_ENCRYPTION_KEY_HERE>"
+  local:
+    path: /config/db.sqlite3
+
+# Sans SMTP, le code d'enrôlement MFA est écrit dans ce fichier
+notifier:
+  filesystem:
+    filename: /config/notification.txt
+
+regulation:
+  max_retries: 3
+  find_time: 2m
+  ban_time: 5m
+
+authentication_backend:
+  password_reset:
+    disable: true
+  file:
+    path: /config/users_database.yml
+    password:
+      algorithm: argon2
+      argon2:
+        variant: argon2id
+        iterations: 3
+        memory: 65536
+        parallelism: 4
+        key_length: 32
+        salt_length: 16
+
+access_control:
+  default_policy: deny
+  rules:
+    - domain: "bastion.lab.example.com"
+      policy: two_factor
+      subject:
+        - "group:admins"
+
+totp:
+  issuer: "ZTNA-Bastion"
+  period: 30
+  skew: 1

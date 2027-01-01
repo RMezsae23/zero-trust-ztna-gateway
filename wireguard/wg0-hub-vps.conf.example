@@ -1,0 +1,15 @@
+# ─── WIREGUARD HUB (VPS CLOUD) ───
+# Emplacement cible : /etc/wireguard/wg0.conf
+
+[Interface]
+Address = 10.10.0.1/24
+ListenPort = 51820
+PrivateKey = <VPS_PRIVATE_KEY_HERE>
+
+# Aucune règle PostUp : Docker gère le forwarding Traefik -> 10.10.0.2,
+# et le spoke n'a pas à traverser le VPS.
+
+# ─── SPOKE 1 : MACHINE LOCALE (LAB EDGE) ───
+[Peer]
+PublicKey = <LOCAL_EDGE_PUBLIC_KEY_HERE>
+AllowedIPs = 10.10.0.2/32

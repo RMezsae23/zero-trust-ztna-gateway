@@ -1,0 +1,68 @@
+# ─── TRAEFIK DYNAMIC CONFIGURATION (dynamic_conf.yml) ───
+http:
+  middlewares:
+    # Authelia forward authentication
+    authelia-auth:
+      forwardAuth:
+        address: "http://authelia:9091/api/authz/forward-auth"
+        trustForwardHeader: true
+        authResponseHeaders:
+          - "Remote-User"
+          - "Remote-Groups"
+          - "Remote-Name"
+          - "Remote-Email"
+
+    # En-têtes de durcissement HTTP (HSTS, X-Frame-Options, etc.)
+    security-headers:
+      headers:
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        stsPreload: true
+        forceSTSHeader: true
+        frameDeny: true
+        contentTypeNosniff: true
+        browserXssFilter: true
+        referrerPolicy: "strict-origin-when-cross-origin"
+
+    # Rate limiting anti-brute force
+    rate-limit:
+      rateLimit:
+        average: 100
+        burst: 50
+
+  routers:
+    # Portail d'authentification Authelia
+    authelia:
+      rule: "Host(`auth.example.com`)"
+      entryPoints:
+        - "websecure"
+      service: "authelia-service"
+      middlewares:
+        - "rate-limit"
+        - "security-headers"
+      tls:
+        certResolver: "letsencrypt"
+
+    # Routeur vers le bastion local via le tunnel WireGuard
+    edge-bastion:
+      rule: "Host(`bastion.lab.example.com`)"
+      entryPoints:
+        - "websecure"
+      service: "edge-bastion-service"
+      middlewares:
+        - "rate-limit"
+        - "security-headers"
+        - "authelia-auth"
+      tls:
+        certResolver: "letsencrypt"
+
+  services:
+    authelia-service:
+      loadBalancer:
+        servers:
+          - url: "http://authelia:9091"
+
+    edge-bastion-service:
+      loadBalancer:
+        servers:
+          - url: "http://10.10.0.2:8080"

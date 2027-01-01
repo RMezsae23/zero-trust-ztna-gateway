@@ -1,0 +1,32 @@
+# ─── Rien de réel n'est commité : seuls les fichiers *.example le sont ───
+
+# Certificats ACME, données persistantes
+data/
+acme.json
+
+# WireGuard
+wg0.conf
+wireguard/*.conf
+privatekey
+publickey
+*.key
+*.pem
+
+# Traefik
+config/traefik/*
+!config/traefik/*.example
+
+# Authelia (configuration, utilisateurs, base SQLite, codes de vérification)
+config/authelia/*
+!config/authelia/*.example
+configuration.yml
+users_database.yml
+traefik.yml
+dynamic_conf.yml
+
+# Divers
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
